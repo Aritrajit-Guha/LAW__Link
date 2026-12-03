@@ -63,8 +63,9 @@ document.addEventListener('DOMContentLoaded', () => {
         header.className = 'message-header';
         header.textContent = sender === 'bot' ? 'LawLink' : 'You';
 
-        const content = document.createElement('p');
-        content.innerHTML = convertMarkdownLinks(text).replace(/\n/g, '<br>');
+        const content = document.createElement('div');
+        content.className = 'message-content';
+        renderMarkdown(content, text);
 
         messageDiv.appendChild(header);
         messageDiv.appendChild(content);
@@ -84,7 +85,8 @@ document.addEventListener('DOMContentLoaded', () => {
         header.className = 'message-header';
         header.textContent = 'LawLink';
 
-        const content = document.createElement('p');
+        const content = document.createElement('div');
+        content.className = 'message-content';
         content.style.minHeight = '1em';
 
         messageDiv.appendChild(header);
@@ -96,24 +98,88 @@ document.addEventListener('DOMContentLoaded', () => {
             behavior: 'smooth'
         });
 
-        let i = 0;
-        const speed = 20;
-
-        async function typeWriter() {
-            if (i < text.length) {
-                content.innerHTML = convertMarkdownLinks(text.substring(0, i + 1)) + '<span class="blinking-cursor">|</span>';
-                i++;
-                const delay = Math.random() > 0.9 ? speed * 3 : speed;
-                setTimeout(typeWriter, delay);
-            } else {
-                content.innerHTML = convertMarkdownLinks(text).replace(/\n/g, '<br>');
-            }
-        }
-
-        await typeWriter();
+        // Render complete blocks so Markdown is formatted consistently while
+        // preserving the typing indicator during the short response delay.
+        await new Promise(resolve => setTimeout(resolve, Math.min(text.length * 4, 900)));
+        renderMarkdown(content, text);
+        chatContainer.scrollTo({ top: chatContainer.scrollHeight, behavior: 'smooth' });
     }
 
-    function convertMarkdownLinks(text) {
-        return text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+    function renderMarkdown(container, markdown) {
+        container.replaceChildren();
+        const lines = String(markdown || '').replace(/\r\n?/g, '\n').split('\n');
+        let list = null;
+
+        const closeList = () => {
+            if (list) container.appendChild(list);
+            list = null;
+        };
+
+        for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line) { closeList(); continue; }
+            if (/^(---+|___+|\*\*\*+)$/.test(line)) {
+                closeList();
+                const rule = document.createElement('hr');
+                container.appendChild(rule);
+                continue;
+            }
+
+            const heading = line.match(/^(#{1,4})\s+(.+)$/);
+            if (heading) {
+                closeList();
+                const element = document.createElement(`h${Math.min(heading[1].length + 1, 5)}`);
+                appendInline(element, heading[2]);
+                container.appendChild(element);
+                continue;
+            }
+
+            const item = line.match(/^(?:[-*+]\s+|\d+[.)]\s+)(.*)$/);
+            if (item) {
+                const ordered = /^\d/.test(line);
+                const type = ordered ? 'ol' : 'ul';
+                if (!list || list.tagName.toLowerCase() !== type) {
+                    closeList();
+                    list = document.createElement(type);
+                }
+                const li = document.createElement('li');
+                appendInline(li, item[1]);
+                list.appendChild(li);
+                continue;
+            }
+
+            closeList();
+            const paragraph = document.createElement('p');
+            appendInline(paragraph, line);
+            container.appendChild(paragraph);
+        }
+        closeList();
+    }
+
+    // Inline Markdown is built with DOM nodes and textContent; model output is
+    // never inserted as HTML, preventing answer text from running scripts.
+    function appendInline(parent, source) {
+        const tokenPattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*(.+?)\*\*|__(.+?)__|\*(.+?)\*|_(.+?)_/g;
+        let last = 0;
+        let match;
+        while ((match = tokenPattern.exec(source)) !== null) {
+            parent.appendChild(document.createTextNode(source.slice(last, match.index)));
+            if (match[1] !== undefined) {
+                const link = document.createElement('a');
+                link.href = match[2];
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = match[1];
+                parent.appendChild(link);
+            } else {
+                const strong = match[3] ?? match[4];
+                const emphasis = match[5] ?? match[6];
+                const element = document.createElement(strong !== undefined ? 'strong' : 'em');
+                element.textContent = strong ?? emphasis;
+                parent.appendChild(element);
+            }
+            last = tokenPattern.lastIndex;
+        }
+        parent.appendChild(document.createTextNode(source.slice(last)));
     }
 });

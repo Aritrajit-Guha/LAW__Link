@@ -116,6 +116,15 @@ a {
   transition: transform 0.4s ease;
 }
 
+.feature-card .feature-icon {
+  height: 180px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #18324e, #2f6173);
+  color: #fff;
+  font-size: 4rem;
+}
+
 .feature-card:hover img {
   transform: scale(1.05);
 }
