@@ -5,6 +5,7 @@ const axios = require('axios');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const multer = require('multer');
+const fs = require('fs');
 const Location = require('./models/location');
 const { v4: uuidv4 } = require('uuid');
 const connectDB = require('./db');
@@ -37,6 +38,8 @@ app.use(cors({
 // === Middleware ===
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+// Never expose uploaded evidence or local report records through Express static hosting.
+app.use('/uploads', (req, res) => res.sendStatus(404));
 app.use(express.static(path.join(__dirname, '../public')));
 
 // === Connect to MongoDB ===
@@ -126,6 +129,17 @@ app.get('/api/live-location/:trackId', async (req, res) => {
 
 // === Multer for File Uploads ===
 const upload = multer({ dest: 'uploads/' });
+
+// Bribe and power-abuse reports are stored locally until an official
+// submission workflow is configured. Uploaded files remain in uploads/.
+const reportUpload = multer({
+  dest: 'uploads/bribe-abuse-reports/',
+  limits: { files: 3, fileSize: 10 * 1024 * 1024 },
+  fileFilter: (req, file, callback) => {
+    const allowed = /^(image\/|audio\/|video\/|application\/pdf$)/.test(file.mimetype);
+    callback(allowed ? null : new Error('Only images, PDF, audio, and video files are accepted.'), allowed);
+  }
+});
 
 // === Gemini AI Call Helper ===
 const callGemini = async (messages) => {
@@ -294,6 +308,50 @@ app.post('/api/send-complaint', apiLimiter, upload.fields([
   }
 });
 
+// === Bribe and abuse-of-power report intake ===
+app.post('/api/bribe-abuse-reports', apiLimiter, reportUpload.array('evidence', 3), (req, res) => {
+  try {
+    const { reportType, incidentDate, incidentTime, location, official, description, anonymous, contact } = req.body;
+    if (!reportType || !incidentDate || !location || !description) {
+      return res.status(400).json({ success: false, error: 'Complete all required report fields.' });
+    }
+    if (String(description).length > 5000) {
+      return res.status(400).json({ success: false, error: 'The description must be 5,000 characters or fewer.' });
+    }
+
+    const referenceId = `LL-${Date.now().toString(36).toUpperCase()}-${uuidv4().slice(0, 8).toUpperCase()}`;
+    const record = {
+      referenceId,
+      reportType: String(reportType).slice(0, 80),
+      incidentDate: String(incidentDate).slice(0, 20),
+      incidentTime: String(incidentTime || '').slice(0, 10),
+      location: String(location).slice(0, 180),
+      official: String(official || '').slice(0, 120),
+      description: String(description).slice(0, 5000),
+      anonymous: anonymous === 'true',
+      // Honor anonymous mode by discarding any contact information sent.
+      contact: anonymous === 'true' ? '' : String(contact || '').slice(0, 160),
+      evidence: (req.files || []).map(file => ({
+        storedName: file.filename,
+        originalName: path.basename(file.originalname).slice(0, 180),
+        mimeType: file.mimetype,
+        size: file.size
+      })),
+      receivedAt: new Date().toISOString()
+    };
+    fs.appendFileSync(path.join(__dirname, '../uploads/bribe-abuse-reports.jsonl'), `${JSON.stringify(record)}\n`, { encoding: 'utf8', mode: 0o600 });
+    console.log(`Bribe/abuse report saved: ${referenceId}`);
+    res.status(201).json({
+      success: true,
+      referenceId,
+      message: 'Your report has been saved in LawLink. It has not been sent to an authority.'
+    });
+  } catch (error) {
+    console.error('Error saving bribe/abuse report:', error.message);
+    res.status(500).json({ success: false, error: 'The report could not be saved. Please try again.' });
+  }
+});
+
 // === Mock Voice Log API ===
 app.post('/api/voice-log', apiLimiter, (req, res) => {
   if (!req.body.audioFile) {
@@ -317,6 +375,9 @@ app.get('/features/voice-log', (req, res) => {
 });
 app.get('/features/harassment-complaint', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/features/harassment-complaint/index.html'));
+});
+app.get(['/features/bribe-abuse-reporter', '/features/bribe-abuse-reporter/'], (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/features/bribe-abuse-reporter/index.html'));
 });
 
 // === 404 Fallback ===

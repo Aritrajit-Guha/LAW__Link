@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12243a">
+  <title>Bribe & Power Abuse Reporter | LawLink</title>
+  <link rel="stylesheet" href="/features/bribe-abuse-reporter/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-icon"><i class="fa-solid fa-scale-balanced"></i></span> LawLink</a>
+    <a class="back-link" href="/sections/real%20time%20justice/real-time-justice.html"><i class="fa-solid fa-arrow-left"></i> Real-Time Justice</a>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro">
+      <div class="eyebrow"><i class="fa-solid fa-shield-halved"></i> PRIVATE REPORT PREPARATION</div>
+      <h1>Report bribery or abuse of power</h1>
+      <p>Record what happened, preserve useful details, and prepare a report you can review before choosing where to submit it.</p>
+    </section>
+
+    <section class="notice" aria-label="Important safety information">
+      <i class="fa-solid fa-circle-info"></i>
+      <div><strong>Your safety comes first.</strong> If anyone is in immediate danger, call <a href="tel:112">112</a>. This tool saves a report to this application; it does not notify police, vigilance authorities, or the named person. Do not confront someone or make an illegal recording to collect evidence.</div>
+    </section>
+
+    <div class="layout">
+      <form id="reportForm" class="panel form-panel">
+        <div class="panel-heading"><span class="step">01</span><div><h2>Incident details</h2><p>Fields marked * are required.</p></div></div>
+        <label class="field-label" for="reportType">What would you like to report? *</label>
+        <select id="reportType" name="reportType" required>
+          <option value="" disabled selected>Select a report type</option>
+          <option value="Bribe demand">A bribe demand or payment</option>
+          <option value="Abuse of official power">Abuse of official power</option>
+          <option value="Misconduct or intimidation">Misconduct or intimidation</option>
+          <option value="Other public service corruption">Other public service corruption</option>
+        </select>
+
+        <div class="two-col">
+          <div><label class="field-label" for="incidentDate">Incident date *</label><input type="date" id="incidentDate" name="incidentDate" required></div>
+          <div><label class="field-label" for="incidentTime">Approximate time</label><input type="time" id="incidentTime" name="incidentTime"></div>
+        </div>
+        <label class="field-label" for="location">Location / office *</label>
+        <input type="text" id="location" name="location" maxlength="180" placeholder="Office, department, town or area" required>
+        <label class="field-label" for="official">Official or person involved <span>(optional)</span></label>
+        <input type="text" id="official" name="official" maxlength="120" placeholder="Name, role or description; leave blank if unknown">
+        <label class="field-label" for="description">What happened? *</label>
+        <textarea id="description" name="description" rows="7" maxlength="5000" placeholder="Describe what you personally observed: what was said or requested, when it happened, and any witnesses. Avoid guesses or unnecessary personal details." required></textarea>
+        <div class="count-row"><span>Keep it factual and specific.</span><span><b id="charCount">0</b>/5000</span></div>
+
+        <div class="field-label evidence-label">Evidence <span>(optional, up to 3 files / 10 MB each)</span></div>
+        <label class="upload-box" for="evidence"><i class="fa-solid fa-cloud-arrow-up"></i><span><strong>Choose files</strong> or take a photo</span><small>Images, PDF, audio or video. Only upload files you are allowed to share.</small></label>
+        <input class="file-input" type="file" id="evidence" name="evidence" accept="image/*,application/pdf,audio/*,video/*" multiple>
+        <ul id="fileList" class="file-list" aria-live="polite"></ul>
+
+        <div class="privacy-card">
+          <label class="switch-row"><input type="checkbox" id="anonymous" name="anonymous"><span class="switch"></span><span><strong>Keep my identity out of this report</strong><small>No name or contact details are requested. Submitted reports are still stored by this application.</small></span></label>
+        </div>
+        <label class="field-label" for="contact">Contact for follow-up <span>(optional)</span></label>
+        <input type="text" id="contact" name="contact" maxlength="160" autocomplete="off" placeholder="Email or phone, if you want a follow-up">
+        <label class="consent-row"><input type="checkbox" id="confirm" required><span>I confirm this report is accurate to the best of my knowledge and I understand that submitting it here does not file an official complaint. *</span></label>
+        <button class="submit-button" id="submitButton" type="submit"><i class="fa-solid fa-lock"></i> Save report securely</button>
+        <p id="formStatus" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <aside class="side-column">
+        <section class="panel guide-panel">
+          <div class="panel-heading"><span class="guide-icon"><i class="fa-solid fa-list-check"></i></span><div><h2>What helps</h2><p>Clear details make a report easier to assess.</p></div></div>
+          <ul class="tips"><li><i class="fa-solid fa-check"></i><span>Write dates, places, amounts, and exact words where you remember them.</span></li><li><i class="fa-solid fa-check"></i><span>Separate what you saw from what someone else told you.</span></li><li><i class="fa-solid fa-check"></i><span>Keep original evidence and avoid editing the only copy.</span></li><li><i class="fa-solid fa-check"></i><span>Do not include passwords, identity numbers, or unrelated private information.</span></li></ul>
+        </section>
+        <section class="panel official-panel">
+          <div class="panel-heading"><span class="guide-icon orange"><i class="fa-solid fa-building-columns"></i></span><div><h2>Official channels</h2><p>Choose the appropriate authority for your situation.</p></div></div>
+          <a class="official-link" href="https://portal.cvc.gov.in/" target="_blank" rel="noopener noreferrer"><span><strong>Central Vigilance Commission</strong><small>Central government vigilance complaints</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          <a class="official-link" href="https://pgportal.gov.in/" target="_blank" rel="noopener noreferrer"><span><strong>CPGRAMS</strong><small>Public grievances about government services</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          <p class="channel-note">For state or local officials, check your state vigilance / anti-corruption bureau. Official complaint rules and identity requirements vary.</p>
+        </section>
+        <div class="privacy-note"><i class="fa-solid fa-user-shield"></i><span><strong>Privacy note</strong><br>Reports and uploaded files are stored by the application operator. Avoid including details you do not want stored. Anonymous mode only omits your contact fields; it does not make the submission untraceable.</span></div>
+      </aside>
+    </div>
+
+    <section id="successCard" class="success-card" hidden aria-live="polite">
+      <span class="success-icon"><i class="fa-solid fa-check"></i></span><div><h2>Report saved</h2><p id="successMessage">Your report is saved in LawLink.</p><p class="reference">Reference ID: <code id="referenceId"></code></p><p class="next-step">This is not an official case number. Use an official channel above if you need to file with an authority.</p></div>
+    </section>
+  </main>
+  <footer><a href="/">LawLink</a> · General information and report preparation only; not legal advice.</footer>
+  <script src="/features/bribe-abuse-reporter/script.js"></script>
+</body>
+</html>

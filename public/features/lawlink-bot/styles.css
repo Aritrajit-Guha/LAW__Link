@@ -123,6 +123,24 @@ header {
     gap: 8px;
 }
 
+.message-content > :first-child { margin-top: 0; }
+.message-content > :last-child { margin-bottom: 0; }
+.message-content p { margin: 0.65em 0; }
+.message-content h2,
+.message-content h3,
+.message-content h4,
+.message-content h5 { color: var(--navy); line-height: 1.35; margin: 1.1em 0 0.45em; }
+.message-content h2 { font-size: 1.2rem; }
+.message-content h3 { font-size: 1.08rem; }
+.message-content h4,
+.message-content h5 { font-size: 1rem; }
+.message-content ul,
+.message-content ol { margin: 0.5em 0 0.8em; padding-left: 1.5rem; }
+.message-content li { margin: 0.3em 0; padding-left: 0.15rem; }
+.message-content hr { border: 0; border-top: 1px solid rgba(10, 31, 61, 0.15); margin: 1em 0; }
+.message-content a { color: #164da5; text-decoration: underline; text-underline-offset: 2px; }
+.message-content strong { color: #122b53; }
+
 .bot-message .message-header::before {
     content: "";
     display: inline-block;
