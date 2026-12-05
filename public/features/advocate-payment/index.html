@@ -1,65 +1,70 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Advocate Payment</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book an Advocate | LawLink</title>
   <link rel="stylesheet" href="/features/advocate-payment/payment.css" />
 </head>
 <body>
-  <div class="payment-container">
-    <h1>Appointment & Payment</h1>
-
-    <section class="advocate-details">
-      <img id="advocatePhoto" src="" alt="Advocate Photo" />
-      <div class="advocate-info">
-        <h2 id="advocateName">Advocate Name</h2>
-        <p><strong>Field:</strong> <span id="advocateField"></span></p>
-        <p><strong>Location:</strong> <span id="advocateLocation"></span></p>
-        <p><strong>Mode:</strong> Video Call</p>
-      </div>
+  <main class="payment-container">
+    <a class="back-link" href="/features/advocate-matcher/advocate-matcher.html">← Back to advocates</a>
+    <header class="page-title"><span class="eyebrow">LAWLINK · APPOINTMENT BOOKING</span><h1>Book a consultation</h1><p>Choose an available date and time, then review the appointment and continue to payment.</p></header>
+    <section class="advocate-details" aria-label="Selected advocate">
+      <img id="advocatePhoto" src="" alt="Advocate profile" />
+      <div class="advocate-info"><span class="verified">● Available for consultation</span><h2 id="advocateName">Advocate</h2><p id="advocateField"></p><p id="advocateLocation"></p><p>30-minute consultation · Video call</p></div>
     </section>
-
-    <section class="appointment">
-      <label for="slot">Select Appointment Slot:</label>
-      <select id="slot">
-        <option>10:00 AM – 10:30 AM</option>
-        <option>11:00 AM – 11:30 AM</option>
-        <option>2:00 PM – 2:30 PM</option>
-        <option>4:00 PM – 4:30 PM</option>
-        <option>6:00 PM – 6:30 PM</option>
-      </select>
-    </section>
-
-    <section class="invoice">
-      <h3>Invoice Details</h3>
-      <p><strong>Invoice No:</strong> <span id="invoiceId"></span></p>
-      <p><strong>Billing Date:</strong> <span id="billingDate"></span></p>
-      <p><strong>Location:</strong> <span id="advocateLocationInvoice"></span></p>
-
-      <div class="invoice-breakdown">
-        <p>Advocate Fee: ₹<span id="advocateFee">0</span></p>
-        <p>Platform Fee: ₹<span id="platformFee">50</span></p>
-        <p>CGST (9%): ₹<span id="cgst">0</span></p>
-        <p>SGST (9%): ₹<span id="sgst">0</span></p>
-        <hr>
-        <p><strong>Total Payable: ₹<span id="totalFee">0</span></strong></p>
-      </div>
-    </section>
-
-    <section class="payment-methods">
-      <h3>Select Payment Method</h3>
+    <div class="booking-grid">
+      <section class="card booking-card">
+        <div class="section-heading"><span class="step">01</span><div><h2>Select a date & time</h2><p>Availability is shown for the next two weeks.</p></div></div>
+        <label for="bookingDate">Available date</label><select id="bookingDate" required></select>
+        <label>Available time</label><div id="slotOptions" class="slot-options" role="group" aria-label="Available appointment times"></div>
+        <p id="availabilityNote" class="helper"></p>
+      </section>
+      <section class="card summary-card">
+        <div class="section-heading"><span class="step">02</span><div><h2>Booking summary</h2><p>Review the price before continuing.</p></div></div>
+        <div class="summary-line"><span>Consultation fee</span><strong>₹<span id="advocateFee">0</span></strong></div>
+        <div class="summary-line"><span>Platform fee</span><strong>₹<span id="platformFee">50</span></strong></div>
+        <div class="summary-line"><span>Estimated tax</span><strong>₹<span id="taxAmount">0</span></strong></div>
+        <div class="summary-line total"><span>Total</span><strong>₹<span id="totalFee">0</span></strong></div>
+      </section>
+    </div>
+    <section class="card checkout-card">
+      <div class="section-heading"><span class="step">03</span><div><h2>Choose a payment method</h2><p>Choose a method to preview the checkout. No payment details are required.</p></div></div>
       <div class="payment-options">
-        <button class="upi-btn">PhonePe</button>
-        <button class="upi-btn">Google Pay</button>
-        <button class="upi-btn">Paytm</button>
-        <button class="upi-btn">Debit Card</button>
-        <button class="upi-btn">Net Banking</button>
-        <button class="upi-btn">Wallet</button>
+        <label class="method"><input type="radio" name="paymentMethod" value="UPI (simulated)" checked><span class="method-icon">↗</span><span><b>UPI</b><small>Test checkout</small></span></label>
+        <label class="method"><input type="radio" name="paymentMethod" value="Card (simulated)"><span class="method-icon">▰</span><span><b>Card</b><small>Test checkout</small></span></label>
+        <label class="method"><input type="radio" name="paymentMethod" value="Net banking (simulated)"><span class="method-icon">▦</span><span><b>Net banking</b><small>Test checkout</small></span></label>
+        <label class="method"><input type="radio" name="paymentMethod" value="Wallet (simulated)"><span class="method-icon">▣</span><span><b>Wallet</b><small>Test checkout</small></span></label>
       </div>
+      <button id="payButton" class="pay-button" type="button">Confirm booking · ₹<span id="buttonTotal">0</span></button>
+      <p class="secure-note">🔒 Test checkout · No payment details are collected or transmitted</p>
+      <p id="bookingStatus" class="status" role="status" aria-live="polite"></p>
+      <button id="downloadPayslip" class="secondary-button download-payslip" type="button" disabled>Download payslip</button>
+      <p class="download-hint">Available after you confirm your booking.</p>
     </section>
-  </div>
-  <!-- <script src="/features/advocate-matcher/advocate-matcher.js"></script> -->
+    <section id="receipt" class="card receipt" hidden>
+      <div class="receipt-brand"><span class="receipt-brand-icon">⚖</span><span><strong>LawLink</strong><small>APPOINTMENT RECEIPT</small></span><span class="receipt-state">BOOKING CONFIRMED</span></div>
+      <div class="receipt-top"><div><span class="eyebrow">PAYMENT RECORD</span><h2>Consultation booking</h2><p>Your appointment has been reserved successfully.</p></div></div>
+      <div class="receipt-meta"><div><span>Receipt number</span><strong id="receiptNumber"></strong></div><div><span>Issued on</span><strong id="receiptDate"></strong></div></div>
+      <div class="receipt-body">
+        <h3>Appointment details</h3>
+        <div><span>Advocate</span><strong id="receiptAdvocate"></strong></div>
+        <div><span>Date & time</span><strong id="receiptSlot"></strong></div>
+        <div><span>Consultation mode</span><strong>Video consultation · 30 minutes</strong></div>
+        <div><span>Payment method</span><strong id="receiptMethod"></strong></div>
+        <div class="itemized-head"><span>Fee breakdown</span><span>Amount</span></div>
+        <div><span>Consultation fee</span><strong>₹<span id="receiptFee"></span></strong></div>
+        <div><span>Platform fee</span><strong>₹<span id="receiptPlatformFee"></span></strong></div>
+        <div><span>Estimated tax</span><strong>₹<span id="receiptTax"></span></strong></div>
+        <div class="receipt-total"><span>Total</span><strong>₹<span id="receiptTotal"></span></strong></div>
+      </div>
+      <div class="receipt-payment-status"><span class="status-dot"></span><span><strong>Booking receipt</strong><small>Appointment details and fee summary</small></span></div>
+      <div class="receipt-actions"><button id="downloadReceipt" class="secondary-button" type="button">Print / Save as PDF</button><button id="bookAnother" class="text-button" type="button">Book another slot</button></div>
+      <p class="receipt-disclaimer">LawLink appointment receipt.</p>
+    </section>
+  </main>
+  <footer>LawLink · Appointment booking</footer>
   <script src="/features/advocate-payment/payment.js"></script>
 </body>
 </html>
