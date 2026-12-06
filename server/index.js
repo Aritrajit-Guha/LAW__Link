@@ -195,51 +195,38 @@ const callGemini = async (messages) => {
 
 // === AI Assistant with Indian Kanoon Support ===
 app.post('/api/ask', apiLimiter, async (req, res) => {
-  const { question } = req.body;
+  const question = typeof req.body.question === 'string' ? req.body.question.trim() : '';
 
   if (!question) {
     return res.status(400).json({ error: 'Question is required.' });
   }
+  if (question.length > 2000) {
+    return res.status(400).json({ error: 'Please keep your question under 2,000 characters.' });
+  }
 
   try {
-    // 1. Use AI to extract relevant Indian laws (e.g., IPC sections, articles)
-    const extractedLaws = await callGemini([
-      {
-        role: 'system',
-        content:
-          'You are a legal assistant. From the user\'s legal query, extract and list only the relevant Indian laws involved (e.g., IPC sections, CrPC sections, or Constitutional Articles). Do not explain or answer the query. Just return the list like "IPC 354, Article 21".'
-      },
-      { role: 'user', content: question }
-    ], req.headers.origin);
+    const legalQuery = /\b(law|legal|court|judge|police|fir|ipc|bns|crpc|bnss|evidence act|constitution|article|section|rights?|bail|arrest|complaint|offence|offense|judgment|lawyer|advocate|property dispute|harassment|dowry|divorce|consumer|cybercrime|cheating|contract|employment|warrant)\b/i.test(question);
+    let kanoon = { status: 'not_applicable', searchUrl: '', results: [] };
+    if (legalQuery) {
+      // Search the user's wording directly instead of spending a model call
+      // extracting keywords that can omit relevant facts or legal phrases.
+      kanoon = await scrapeKanoonReferences(question);
+    }
 
-    console.log('📜 Extracted Laws:', extractedLaws);
+    const sourceContext = kanoon.results.length
+      ? kanoon.results.map((result, index) => `[${index + 1}] ${result.title}\n${result.snippet}\nSource: ${result.url}`).join('\n\n')
+      : 'No Indian Kanoon search results are available for this answer.';
 
-    // 2. Generate AI answer to user's question
     const aiAnswer = await callGemini([
       {
         role: 'system',
         content:
-          'You are LawLink, a legal AI specializing in Indian laws (IPC, CrPC, Evidence Act). Provide accurate, concise information with section references when possible.'
+          'You are LawLink, an Indian legal information assistant. Give a clear, concise answer in plain language. Use headings or short bullet lists when useful. Distinguish general information from case-specific advice. Do not invent statutes, citations, case names, or quotations. Where relevant, mention current Indian criminal codes (BNS, BNSS, BSA) alongside legacy IPC/CrPC references. Treat Indian Kanoon snippets as unverified source leads, not authoritative facts; cite a result only when its snippet supports the point. If no result supports the answer, say so briefly and do not imply you verified it against Kanoon.'
       },
-      { role: 'user', content: question }
+      { role: 'user', content: `Question:\n${question}\n\nIndian Kanoon search results (use only if relevant):\n${sourceContext}` }
     ], req.headers.origin);
 
-    // 3. Scrape top relevant link from Indian Kanoon based on extracted laws
-    let kanoonReferences = '';
-    try {
-      if (extractedLaws && extractedLaws.trim()) {
-        kanoonReferences = await scrapeKanoonReferences(extractedLaws);
-      } else {
-        kanoonReferences = 'No specific law detected for reference.';
-      }
-    } catch (scrapeErr) {
-      console.error('⚠️ Kanoon Scraper Error:', scrapeErr.message);
-      kanoonReferences = 'Kanoon references are temporarily unavailable.';
-    }
-
-    // 4. Combine AI answer with Kanoon link
-    const fullResponse = `${aiAnswer}\n\n📚 **References from Indian Kanoon:**\n${kanoonReferences}`;
-    res.json({ answer: fullResponse });
+    res.json({ answer: aiAnswer, references: kanoon });
 
   } catch (error) {
     console.error('❌ AI Ask Error:', error.message);

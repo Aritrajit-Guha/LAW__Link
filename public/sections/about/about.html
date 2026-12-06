@@ -2,127 +2,81 @@
 <html lang="en-IN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>About | LawLink</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Learn about LawLink, a legal information and practical support tools prototype for India." />
+  <meta name="theme-color" content="#f5f7fa" />
+  <title>About LawLink | Legal information and support tools</title>
   <link rel="stylesheet" href="about.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚖️</text></svg>">
 </head>
 <body>
-  <!-- Background Overlay -->
-  <div class="background-overlay"></div>
-
-  <!-- Header -->
   <header class="site-header">
-    <div class="container">
-      <div class="logo">
-        <i class="fas fa-balance-scale"></i>
-        <span>LawLink</span>
-      </div>
-      <nav class="navigation">
-        <ul>
-          <li><a href="/">Home</a></li>
-          <li><a href="/sections/daily rights/daily-rights.html">Daily Rights</a></li>
-          <li><a href="/sections/real time justice/real-time-justice.html">Real Time Justice</a></li>
-          <li><a href="/sections/legal action generator lead/legal-action-generator.html">Legal Action Generator</a></li>
-          <li><a href="/sections/family and marital rights/family-marital-rights.html">Family & Marital</a></li>
-          <li><a href="/sections/womens safety rights/womens-safety-rights.html">Women's Rights</a></li>
-          <li><a href="/sections/about/about.html" class="active">About</a></li>
-          <li><a href="/sections/contact/contact.html">Contact</a></li>
-        </ul>
+    <div class="nav-wrap">
+      <a class="logo" href="/" aria-label="LawLink home"><span class="logo-mark"><i class="fa-solid fa-scale-balanced"></i></span><span>LawLink</span></a>
+      <nav class="navigation" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/sections/daily%20rights/daily-rights.html">Daily Rights</a>
+        <a href="/sections/real%20time%20justice/real-time-justice.html">Real-Time Justice</a>
+        <a href="/sections/legal%20action%20generator%20lead/legal-action-generator.html">Legal Tools</a>
+        <a href="/sections/family%20and%20marital%20rights/family-marital-rights.html">Family &amp; Marital</a>
+        <a href="/sections/womens%20safety%20rights/womens-safety-rights.html">Women’s Rights</a>
+        <a href="/sections/about/about.html" class="active" aria-current="page">About</a>
       </nav>
     </div>
   </header>
 
-  <!-- Section -->
-  <section class="about-section">
-
-    <a class="back-link" href="/"><i class="fas fa-arrow-left"></i> Back to Home</a>
-
-    <div class="about-heading">
-      <i class="fas fa-scale-balanced about-icon"></i>
-      <h1 class="section-title">About LawLink</h1>
-      <p class="section-description">
-        LawLink is a next-generation legal tech platform designed to bridge the gap between citizens and
-        accessible justice — simplifying legal processes using AI, real-time tools, and innovative legal tech.
-      </p>
-    </div>
-
-    <!-- Vision -->
-    <div class="glass-card">
-      <h2><i class="fas fa-eye"></i> Our Vision</h2>
-      <p>We believe legal help should be fast, accessible, and secure for everyone. LawLink empowers individuals with tools to:</p>
-      <ul class="vision-list">
-        <li><i class="fas fa-check"></i> File harassment complaints easily</li>
-        <li><i class="fas fa-check"></i> Use AI to understand legal rights and generate legal documents</li>
-        <li><i class="fas fa-check"></i> Activate SOS and real-time location sharing for emergencies</li>
-        <li><i class="fas fa-check"></i> Log audio evidence silently for protection</li>
-      </ul>
-    </div>
-
-    <!-- Key Features -->
-    <div class="glass-card">
-      <h2><i class="fas fa-star"></i> Key Features</h2>
-      <div class="features-list">
-        <div class="feature-item">
-          <i class="fas fa-robot"></i>
-          <h3>AI Legal Assistant</h3>
-          <p>Get instant legal answers with section references from IPC, CrPC, and other Indian laws.</p>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> ABOUT THE PROJECT</div>
+        <h1>Legal information,<br><span>made easier to reach.</span></h1>
+        <p class="hero-lead">LawLink is a web project bringing legal information and practical self-help tools together in one place, with an initial focus on everyday needs in India.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="/features/lawlink-bot/index.html">Explore the legal assistant <i class="fa-solid fa-arrow-right"></i></a>
+          <a class="button button-secondary" href="/sections/daily%20rights/daily-rights.html">Browse all tools</a>
         </div>
-        <div class="feature-item">
-          <i class="fas fa-file-signature"></i>
-          <h3>Complaint Builder</h3>
-          <p>Generate formal legal complaints with AI assistance and submit them with evidence.</p>
-        </div>
-        <div class="feature-item">
-          <i class="fas fa-location-crosshairs"></i>
-          <h3>SOS & Live Tracking</h3>
-          <p>Trigger real-time location sharing in emergencies with a simple button hold.</p>
-        </div>
-        <div class="feature-item">
-          <i class="fas fa-microphone-lines"></i>
-          <h3>Voice Log System</h3>
-          <p>Record silent audio logs for legal use without attracting attention.</p>
-        </div>
+        <div class="project-note"><i class="fa-solid fa-circle-info"></i><span><strong>A working prototype.</strong> Some workflows are simulated or prepare a draft for you to review; they do not automatically file complaints or contact authorities.</span></div>
       </div>
-    </div>
-
-    <!-- Team -->
-    <div class="glass-card">
-      <h2><i class="fas fa-people-group"></i> Team & Development</h2>
-      <p>LawLink is developed by a team of legal experts, software engineers, and AI researchers dedicated to social impact and justice technology.</p>
-    </div>
-
-    <!-- Contact CTA -->
-    <div class="glass-card contact-cta">
-      <h2><i class="fas fa-envelope"></i> Contact Us</h2>
-      <p>For collaborations, feedback, or legal partnerships, please reach out to our team.</p>
-      <a href="/sections/contact/contact.html" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Contact Our Team</a>
-    </div>
-
-    <!-- Location -->
-    <div class="glass-card">
-      <h2><i class="fas fa-location-dot"></i> Our Location</h2>
-      <p>You can find us at our office or reach out online. Here's our location on the map:</p>
-      <div class="map-container">
-        <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3683.7099398640734!2d88.3628945!3d22.5753266!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a0277b54b7d1d6b%3A0x6ab1825e4e485891!2sKolkata%2C%20West%20Bengal!5e0!3m2!1sen!2sin!4v1720264800000!5m2!1sen!2sin"
-          width="100%"
-          height="300"
-          style="border:0;"
-          allowfullscreen=""
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade">
-        </iframe>
+      <div class="hero-visual" aria-label="LawLink product preview">
+        <div class="preview-top"><span class="preview-logo"><i class="fa-solid fa-scale-balanced"></i> LawLink</span><span class="preview-label">LEGAL SUPPORT TOOLS</span></div>
+        <div class="preview-title">What do you need help with?</div>
+        <div class="preview-card"><span class="preview-icon blue"><i class="fa-solid fa-comments"></i></span><span><strong>Understand a legal question</strong><small>Ask the AI assistant and browse source links</small></span><i class="fa-solid fa-arrow-up-right-from-square preview-arrow"></i></div>
+        <div class="preview-card"><span class="preview-icon amber"><i class="fa-solid fa-file-lines"></i></span><span><strong>Prepare a complaint draft</strong><small>Organize details before you review it</small></span><i class="fa-solid fa-arrow-up-right-from-square preview-arrow"></i></div>
+        <div class="preview-card"><span class="preview-icon green"><i class="fa-solid fa-location-crosshairs"></i></span><span><strong>Use a safety tool</strong><small>Choose whether to share your location</small></span><i class="fa-solid fa-arrow-up-right-from-square preview-arrow"></i></div>
+        <div class="preview-footer"><i class="fa-solid fa-lock-open"></i> Clear choices · Review before you act</div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <footer class="site-footer">
-    <p>&copy; <span id="year"></span> LawLink. All rights reserved.</p>
-    <p class="disclaimer-line">This platform provides legal support tools but is not a substitute for professional legal advice.</p>
-  </footer>
+    <section class="section workflow-section" aria-labelledby="workflow-title">
+      <div class="section-heading"><div class="eyebrow">HOW LAWLINK FITS TOGETHER</div><h2 id="workflow-title">From a question to a next step</h2><p>Tools are grouped around the things someone may need to do first: learn, prepare, and decide what to do next.</p></div>
+      <div class="workflow-grid">
+        <article class="workflow-step"><span class="step-number">01</span><div class="step-icon"><i class="fa-solid fa-book-open"></i></div><h3>Understand</h3><p>Ask a question in the legal assistant or browse the rights and FAQ sections for a starting point.</p><a href="/features/lawlink-bot/index.html">Open the assistant <i class="fa-solid fa-arrow-right"></i></a></article>
+        <article class="workflow-step"><span class="step-number">02</span><div class="step-icon"><i class="fa-solid fa-pen-to-square"></i></div><h3>Prepare</h3><p>Use guided forms to organize incident details, create a draft, and review it before using it.</p><a href="/features/harassment-complaint/index.html">Open complaint builder <i class="fa-solid fa-arrow-right"></i></a></article>
+        <article class="workflow-step"><span class="step-number">03</span><div class="step-icon"><i class="fa-solid fa-compass"></i></div><h3>Choose a next step</h3><p>Explore advocate profiles, safety features, and links to relevant public reporting channels.</p><a href="/sections/real%20time%20justice/real-time-justice.html">Explore support tools <i class="fa-solid fa-arrow-right"></i></a></article>
+      </div>
+    </section>
 
+    <section class="section capabilities-section" aria-labelledby="capabilities-title">
+      <div class="section-heading"><div class="eyebrow">WHAT YOU CAN EXPLORE</div><h2 id="capabilities-title">A practical set of legal support tools</h2></div>
+      <div class="capability-grid">
+        <article class="capability-card"><span class="capability-icon violet"><i class="fa-solid fa-scale-balanced"></i></span><div><h3>AI legal assistant</h3><p>Ask general questions about Indian law. Legal queries can include Indian Kanoon search links when results are available.</p><a href="/features/lawlink-bot/index.html">Ask a question <i class="fa-solid fa-arrow-right"></i></a></div></article>
+        <article class="capability-card"><span class="capability-icon orange"><i class="fa-solid fa-file-circle-plus"></i></span><div><h3>Complaint and document drafts</h3><p>Build an editable complaint draft from your details and, in supported flows, download it as a PDF.</p><a href="/sections/legal%20action%20generator%20lead/legal-action-generator.html">Explore drafting tools <i class="fa-solid fa-arrow-right"></i></a></div></article>
+        <article class="capability-card"><span class="capability-icon teal"><i class="fa-solid fa-location-dot"></i></span><div><h3>Opt-in SOS location sharing</h3><p>The SOS flow starts after a button hold and browser location permission. It creates a link that you choose whether to share.</p><a href="/features/live-track/index.html">View live tracking <i class="fa-solid fa-arrow-right"></i></a></div></article>
+        <article class="capability-card"><span class="capability-icon rose"><i class="fa-solid fa-hand"></i></span><div><h3>Report preparation</h3><p>Bribe and power-abuse forms help organize incident details and link to public channels; submitting in LawLink does not file an official complaint.</p><a href="/features/bribe-abuse-reporter/index.html">Open the reporter <i class="fa-solid fa-arrow-right"></i></a></div></article>
+        <article class="capability-card"><span class="capability-icon blue"><i class="fa-solid fa-user-tie"></i></span><div><h3>Advocate discovery</h3><p>Browse sample advocate profiles and try the appointment booking interface. Its checkout is a local simulation.</p><a href="/features/advocate-matcher/advocate-matcher.html">Find an advocate <i class="fa-solid fa-arrow-right"></i></a></div></article>
+        <article class="capability-card"><span class="capability-icon green"><i class="fa-solid fa-heart"></i></span><div><h3>Rights and safety guides</h3><p>Browse women’s rights FAQs and family-support resources, including tools for preparing and keeping personal notes.</p><a href="/sections/womens%20safety%20rights/womens-safety-rights.html">Browse rights guides <i class="fa-solid fa-arrow-right"></i></a></div></article>
+      </div>
+    </section>
+
+    <section class="responsible-section">
+      <div class="responsible-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <div><div class="eyebrow">USE WITH CARE</div><h2>Built to support your next step, not replace professional advice.</h2><p>LawLink provides general information and prototype workflows. AI responses may be incomplete, laws can change, and every draft should be checked before use. For urgent danger, contact local emergency services. Review each tool’s privacy and sharing behavior before entering sensitive details.</p></div>
+      <a href="/sections/contact/contact.html" class="button button-secondary">Contact LawLink</a>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a class="footer-brand" href="/">⚖ LawLink</a><span>Legal information and self-help tools · India</span><span>© <span id="year"></span> LawLink</span></footer>
   <script src="about.js" defer></script>
 </body>
 </html>
