@@ -6,7 +6,11 @@ const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const multer = require('multer');
 const fs = require('fs');
+const crypto = require('crypto');
+const { promisify } = require('util');
+const mongoose = require('mongoose');
 const Location = require('./models/location');
+const User = require('./models/user');
 const { v4: uuidv4 } = require('uuid');
 const connectDB = require('./db');
 
@@ -45,30 +49,116 @@ app.use(express.static(path.join(__dirname, '../public')));
 // === Connect to MongoDB ===
 connectDB();
 
-// === In-Memory User Auth ===
-let users = [{ username: "admin", password: "1234" }];
+// Store persistent accounts and emergency contacts in MongoDB; hash account passwords with scrypt.
+const scrypt = promisify(crypto.scrypt);
+const hashPassword = async password => {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = await scrypt(password, salt, 64);
+  return `${salt}:${hash.toString('hex')}`;
+};
+const verifyPassword = async (password, storedHash) => {
+  const [salt, hashHex] = String(storedHash || '').split(':');
+  if (!salt || !/^[a-f0-9]{128}$/i.test(hashHex || '')) return false;
+  const expected = Buffer.from(hashHex, 'hex');
+  const actual = await scrypt(password, salt, expected.length);
+  return crypto.timingSafeEqual(expected, actual);
+};
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: { success: false, message: 'Too many account attempts. Please try again later.' }
+});
 
-app.post("/api/login", (req, res) => {
-  const { username, password } = req.body;
-  const user = users.find(u => u.username === username && u.password === password);
-  if (user) {
-    res.json({ success: true, message: "Login successful" });
-  } else {
-    res.status(401).json({ success: false, message: "Invalid credentials" });
+// Keep the original development admin login available.
+const developmentUsers = [{ username: 'admin', password: '1234', role: 'admin', emergencyContacts: [] }];
+
+app.post("/api/login", authLimiter, async (req, res) => {
+  const username = String(req.body.username || '').trim();
+  const password = String(req.body.password || '');
+  const developmentUser = developmentUsers.find(user => user.username === username && user.password === password);
+  if (developmentUser) {
+    return res.json({ success: true, message: 'Login successful', role: developmentUser.role, emergencyContacts: [] });
+  }
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ success: false, message: 'Account storage is unavailable. Please try again shortly.' });
+  }
+  try {
+    const user = await User.findOne({ username }).lean();
+    if (!user || !(await verifyPassword(password, user.passwordHash))) {
+      return res.status(401).json({ success: false, message: 'Invalid credentials' });
+    }
+    res.json({
+      success: true,
+      message: 'Login successful',
+      role: user.role || 'user',
+      emergencyContacts: user.emergencyContacts || []
+    });
+  } catch (error) {
+    console.error('Login failed:', error.message);
+    res.status(500).json({ success: false, message: 'Unable to sign in right now.' });
   }
 });
 
-app.post("/api/signup", (req, res) => {
-  const { username, password } = req.body;
-  if (!username || !password) {
+app.post("/api/signup", authLimiter, async (req, res) => {
+  const { username, password, role, emergencyContacts } = req.body;
+  const cleanUsername = String(username || '').trim();
+  const cleanPassword = String(password || '');
+  if (!cleanUsername || !cleanPassword) {
     return res.status(400).json({ success: false, message: "All fields required." });
   }
-  const exists = users.find(u => u.username === username);
-  if (exists) {
-    return res.status(400).json({ success: false, message: "User already exists." });
+  if (cleanUsername.length > 80) {
+    return res.status(400).json({ success: false, message: 'Username must be 80 characters or fewer.' });
   }
-  users.push({ username, password });
-  res.json({ success: true, message: "Signup successful" });
+  if (!['user', 'advocate', 'organization'].includes(role || 'user')) {
+    return res.status(400).json({ success: false, message: 'Choose a valid account role.' });
+  }
+  const contacts = (Array.isArray(emergencyContacts) ? emergencyContacts : []).slice(0, 2).map(contact => ({
+    name: String(contact?.name || "").trim().slice(0, 80),
+    phone: String(contact?.phone || "").replace(/[\s().-]/g, "")
+  }));
+  if (!contacts.length || contacts.some(contact =>
+    !contact.name || !/^\+?[1-9]\d{7,14}$/.test(contact.phone)
+  )) {
+    return res.status(400).json({
+      success: false,
+      message: "Add at least one family contact with a valid international phone number."
+    });
+  }
+  if (developmentUsers.some(user => user.username.toLowerCase() === cleanUsername.toLowerCase())) {
+    return res.status(409).json({ success: false, message: 'User already exists.' });
+  }
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ success: false, message: 'Account storage is unavailable. Please try again shortly.' });
+  }
+  try {
+    const user = await User.create({
+      username: cleanUsername,
+      passwordHash: await hashPassword(cleanPassword),
+      role: role || 'user',
+      emergencyContacts: contacts
+    });
+    res.status(201).json({
+      success: true,
+      message: 'Signup successful',
+      role: user.role,
+      emergencyContacts: user.emergencyContacts
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ success: false, message: 'User already exists.' });
+    }
+    console.error('Signup failed:', error.message);
+    res.status(500).json({ success: false, message: 'Unable to create the account right now.' });
+  }
+});
+
+// The phone is supplied through server configuration; never hard-code it in the client.
+app.get("/api/sos-settings", (req, res) => {
+  const adminPhones = String(process.env.SOS_ADMIN_PHONES || process.env.SOS_ADMIN_PHONE || "")
+    .split(",")
+    .map(phone => phone.replace(/[\s().-]/g, ""))
+    .filter(phone => /^\+?[1-9]\d{7,14}$/.test(phone));
+  res.json({ adminPhones });
 });
 
 // === Rate Limiting ===

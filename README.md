@@ -208,3 +208,9 @@ Want to improve LawLink? 🧑‍💻
 Project: https://legal-genie-phi.vercel.app  
 📬 Contact: lawlinkproj@gmail.com
 
+
+### SOS SMS recipients
+
+User signups can save up to two family emergency contacts. The account and contacts are stored in MongoDB, and account passwords are hashed. The SOS “Share via SMS” action opens the user's messaging app addressed to those saved contacts and the configured admin recipients. The user reviews the message and taps Send; the site does not send SMS silently.
+
+Configure admin recipients on the server as a comma-separated `SOS_ADMIN_PHONES` environment variable using international format (for example, `+91...,+91...`). Keep the setting in the ignored `.env` file for local development and add the same variable in the production hosting environment.

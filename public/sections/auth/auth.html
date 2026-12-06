@@ -15,6 +15,18 @@
   <input type="password" id="password" placeholder="Password" required />
   <input type="password" id="confirm-password" placeholder="Confirm Password" style="display: none;" />
 
+  <fieldset id="emergency-contacts" class="signup-only" style="display:none;">
+    <legend>Family contacts for SOS</legend>
+    <p class="contacts-help">Saved with your account. Numbers are added to the SMS draft only when you choose Share via SMS; you review and send it.</p>
+    <input type="text" id="family-contact-name-1" placeholder="Family contact name" maxlength="80" autocomplete="off" />
+    <input type="tel" id="family-contact-phone-1" placeholder="Phone with country code (e.g. +91...)" maxlength="24" autocomplete="tel" />
+    <details>
+      <summary>Add another family contact (optional)</summary>
+      <input type="text" id="family-contact-name-2" placeholder="Second contact name" maxlength="80" autocomplete="off" />
+      <input type="tel" id="family-contact-phone-2" placeholder="Second contact phone" maxlength="24" autocomplete="off" />
+    </details>
+  </fieldset>
+
   <!-- Role selection dropdown -->
   <select id="role" required>
     <option value="">Select Role</option>

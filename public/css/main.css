@@ -666,6 +666,14 @@ body {
   font-size: 16px;
 }
 
+.sos-sharing-note {
+  max-width: 560px;
+  margin: 8px auto;
+  color: #d7dfeb;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
 
 
 
