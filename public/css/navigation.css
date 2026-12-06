@@ -1,0 +1,156 @@
+/* Shared LawLink navigation for all pages that use .site-header. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  padding: 0 !important;
+  color: #203650 !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-bottom: 1px solid #e4eaf0;
+  box-shadow: 0 4px 18px rgba(24, 49, 76, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.site-header > .container,
+.site-header .nav-wrap {
+  width: min(100% - 40px, 1240px) !important;
+  max-width: 1240px !important;
+  min-height: 74px;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+}
+
+.site-header .logo {
+  display: inline-flex !important;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  color: #18314c !important;
+  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  font-size: 1.12rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.site-header .logo > i {
+  color: #d78332 !important;
+}
+
+.site-header .logo-mark {
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #fff1e3;
+  color: #c87622;
+}
+
+.site-header .navigation {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.site-header .navigation ul {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-header .navigation a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  color: #627187 !important;
+  background: transparent;
+  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .16s ease, background .16s ease, transform .16s ease;
+}
+
+.site-header .navigation a:hover {
+  color: #18314c !important;
+  background: #f3f6f8;
+}
+
+.site-header .navigation a.active,
+.site-header .navigation a[aria-current="page"] {
+  color: #a75d16 !important;
+  background: #fff2e5;
+}
+
+.site-header .navigation a:focus-visible {
+  outline: 3px solid rgba(213, 131, 50, .35);
+  outline-offset: 2px;
+}
+
+/* Keep the homepage's established dark header while sharing the same layout. */
+.home-page .site-header {
+  color: #f3f6fb !important;
+  background: rgba(2, 12, 27, 0.96) !important;
+  border-bottom-color: rgba(128, 158, 190, 0.2);
+  box-shadow: 0 5px 22px rgba(0, 0, 0, 0.2);
+}
+.home-page .site-header .logo { color: #f3f6fb !important; }
+.home-page .site-header .logo > i { color: #ffad52 !important; }
+.home-page .site-header .navigation a { color: #c5d0df !important; }
+.home-page .site-header .navigation a:hover { color: #fff !important; background: rgba(255,255,255,.09); }
+.home-page .site-header .navigation a.active,
+.home-page .site-header .navigation a[aria-current="page"] { color: #ffd19e !important; background: rgba(255,173,82,.14); }
+
+@media (max-width: 980px) {
+  .site-header > .container,
+  .site-header .nav-wrap {
+    width: min(100% - 32px, 1240px) !important;
+    min-height: 68px;
+    gap: 14px;
+  }
+
+  .site-header .navigation a { padding-inline: 8px; font-size: .74rem; }
+}
+
+@media (max-width: 760px) {
+  .site-header > .container,
+  .site-header .nav-wrap {
+    width: 100% !important;
+    min-height: 0;
+    padding: 10px 16px 9px !important;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .site-header .logo { min-height: 36px; }
+  .site-header .navigation {
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .site-header .navigation::-webkit-scrollbar { display: none; }
+  .site-header .navigation ul { flex-wrap: nowrap; }
+  .site-header .navigation a { min-height: 34px; padding: 7px 10px; font-size: .75rem; }
+}
