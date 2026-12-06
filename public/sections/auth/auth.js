@@ -45,7 +45,7 @@ document.getElementById("toggle-link").addEventListener("click", (e) => {
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  const username = document.getElementById("username").value.trim();
+  const username = document.getElementById("username").value.trim().toLowerCase();
   const password = document.getElementById("password").value.trim();
   const confirm = document.getElementById("confirm-password").value.trim();
   const role = document.getElementById("role").value;
@@ -108,7 +108,10 @@ form.addEventListener("submit", async (e) => {
       alert(`✅ ${mode === "signup" ? "Signup" : "Login"} successful!`);
       window.location.href = "/";
     } else {
-      alert(`❌ ${data.message || "Something went wrong."}`);
+      const legacyBackendMessage = res.status === 401 && data.message === "Invalid credentials"
+        ? "This server is still using temporary accounts. Deploy the updated backend, then create your account again so it can be saved permanently."
+        : data.message || "Something went wrong.";
+      alert(`❌ ${legacyBackendMessage}`);
     }
   } catch (err) {
     if (err.name === "AbortError") {
