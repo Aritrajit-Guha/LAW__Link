@@ -44,6 +44,13 @@ const BACKEND_URL = window.location.hostname === "localhost"
   ? "http://localhost:5000"
   : "https://law-link.onrender.com";
 
+// Fetch once before the SOS gesture so the SMS app can still open directly from the button click.
+let sosAdminPhones = [];
+fetch(`${BACKEND_URL}/api/sos-settings`)
+  .then(response => response.ok ? response.json() : null)
+  .then(settings => { sosAdminPhones = Array.isArray(settings?.adminPhones) ? settings.adminPhones : []; })
+  .catch(() => {});
+
 const startLiveTracking = async () => {
   if (trackingStarted) return;
   trackingStarted = true;
@@ -62,6 +69,7 @@ const startLiveTracking = async () => {
       <p>📡 <strong>Live Tracking ID:</strong> <span style="color:limegreen;">${trackId}</span></p>
       <p>🔗 <a href="${trackingUrl}" target="_blank">${trackingUrl}</a></p>
       <button id="sendSmsBtn" style="margin-top: 10px;">📤 Share via SMS</button>
+      <p class="sos-sharing-note">This opens one group SMS; recipients may see one another’s phone numbers. Review it before sending.</p>
     `;
 
     try {
@@ -74,8 +82,29 @@ const startLiveTracking = async () => {
     const smsBtn = document.getElementById("sendSmsBtn");
     if (smsBtn) {
       smsBtn.addEventListener("click", () => {
-        const message = `🚨 Emergency Alert!\nTrack my live location: ${trackingUrl}\nTrack ID: ${trackId}`;
-        const recipients = ["+919734743058", "+918250316944", "+919134084200", "+918250404128", "+918348814332"];
+        let familyContacts = [];
+        try {
+          familyContacts = JSON.parse(localStorage.getItem("lawlink_emergency_contacts") || "[]");
+        } catch (error) {
+          familyContacts = [];
+        }
+
+        const normalizePhone = phone => String(phone || "").replace(/[\s().-]/g, "");
+        const familyNumbers = Array.isArray(familyContacts)
+          ? familyContacts.map(contact => normalizePhone(contact.phone)).filter(phone => /^\+?[1-9]\d{7,14}$/.test(phone))
+          : [];
+        const adminNumbers = sosAdminPhones.map(normalizePhone);
+        const recipients = [...new Set([...adminNumbers, ...familyNumbers].filter(phone => /^\+?[1-9]\d{7,14}$/.test(phone)))];
+        if (!recipients.length) {
+          linkDiv.insertAdjacentHTML("beforeend", '<p role="status">Add a family contact during signup and configure the admin SOS phone to share this alert.</p>');
+          return;
+        }
+
+        if (!adminNumbers.length) {
+          linkDiv.insertAdjacentHTML("beforeend", '<p role="status">Admin SOS phone is not configured yet; this message will include your saved family contacts.</p>');
+        }
+        const profileName = localStorage.getItem("lawlink_username") || "A LawLink user";
+        const message = `🚨 SOS emergency alert for ${profileName}. Live location: ${trackingUrl}\nTrack ID: ${trackId}\nPlease contact them and call local emergency services if needed.`;
         const smsLink = `sms:${recipients.join(",")}?body=${encodeURIComponent(message)}`;
         window.location.href = smsLink;
       });

@@ -5,6 +5,7 @@ const confirmPassword = document.getElementById("confirm-password");
 const toggleText = document.getElementById("toggle-text");
 const submitBtn = document.getElementById("submit-btn");
 const form = document.getElementById("authForm");
+const emergencyContactsFieldset = document.getElementById("emergency-contacts");
 
 // Detect environment
 const backendURL = window.location.hostname.includes("localhost")
@@ -17,6 +18,10 @@ function switchMode() {
 
   formTitle.textContent = mode === "signup" ? "Sign Up for LawLink" : "Login to LawLink";
   confirmPassword.style.display = mode === "signup" ? "block" : "none";
+  confirmPassword.required = mode === "signup";
+  emergencyContactsFieldset.style.display = mode === "signup" ? "block" : "none";
+  document.getElementById("family-contact-name-1").required = mode === "signup";
+  document.getElementById("family-contact-phone-1").required = mode === "signup";
   submitBtn.textContent = mode === "signup" ? "Sign Up" : "Login";
 
   toggleText.innerHTML = mode === "signup"
@@ -55,6 +60,27 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
+  let emergencyContacts = [];
+  if (mode === "signup") {
+    const entries = [1, 2].map(index => ({
+      name: document.getElementById(`family-contact-name-${index}`).value.trim(),
+      phone: document.getElementById(`family-contact-phone-${index}`).value.trim()
+    }));
+    const secondEntryStarted = Boolean(entries[1].name || entries[1].phone);
+    if (secondEntryStarted && (!entries[1].name || !entries[1].phone)) {
+      alert("Please enter both a name and phone number for the second contact, or leave both empty.");
+      return;
+    }
+    emergencyContacts = entries.filter(contact => contact.name && contact.phone).map(contact => ({
+      ...contact,
+      phone: contact.phone.replace(/[\s().-]/g, "")
+    }));
+    if (emergencyContacts.some(contact => !/^\+?[1-9]\d{7,14}$/.test(contact.phone))) {
+      alert("Enter family phone numbers with a country code, such as +91 followed by the number.");
+      return;
+    }
+  }
+
   submitBtn.disabled = true;
   submitBtn.innerHTML = '<span class="loader"></span> Processing...';
 
@@ -65,7 +91,7 @@ form.addEventListener("submit", async (e) => {
     const res = await fetch(`${backendURL}/api/${mode}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password, role }),
+      body: JSON.stringify({ username, password, role, emergencyContacts }),
       signal: controller.signal
     });
 
@@ -75,7 +101,10 @@ form.addEventListener("submit", async (e) => {
 
     if (res.ok && data.success) {
       localStorage.setItem("auth", "true");
-      localStorage.setItem("authRole", role); // Store role
+      localStorage.setItem("authRole", data.role || role);
+      const savedContacts = Array.isArray(data.emergencyContacts) ? data.emergencyContacts : emergencyContacts;
+      localStorage.setItem("lawlink_emergency_contacts", JSON.stringify(savedContacts));
+      localStorage.setItem("lawlink_username", username);
       alert(`✅ ${mode === "signup" ? "Signup" : "Login"} successful!`);
       window.location.href = "/";
     } else {

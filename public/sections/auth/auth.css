@@ -5,7 +5,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100vh;
+  min-height: 100vh;
+  height: auto;
+  overflow-y: auto;
   margin: 0;
 }
 
@@ -13,7 +15,7 @@ body {
   background: #1f1f1f;
   padding: 30px 40px;
   border-radius: 12px;
-  width: 320px;
+  width: min(420px, calc(100% - 32px));
   box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
 }
 
@@ -87,4 +89,20 @@ select#role {
   width: 100%;
   border-radius: 4px;
   font-size: 1em;
+}
+
+#emergency-contacts {
+  min-width: 0;
+  margin: 4px 0 14px;
+  padding: 14px;
+  border: 1px solid #3c4d5a;
+  border-radius: 9px;
+}
+#emergency-contacts legend { padding: 0 6px; color: #bfe9e6; font-size: .92rem; font-weight: 700; }
+#emergency-contacts .contacts-help { margin: 0 0 12px; color: #c5cbd1; font-size: .78rem; line-height: 1.45; text-align: left; }
+#emergency-contacts input { width: 100%; margin-bottom: 10px; }
+#emergency-contacts details { color: #bfe9e6; font-size: .85rem; }
+#emergency-contacts summary { margin: 2px 0 10px; cursor: pointer; }
+@media (max-width: 480px) {
+  .auth-container { padding: 24px 20px; }
 }
