@@ -1,76 +1,63 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Contact Us - LawLink</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f7fa" />
+  <title>Contact LawLink</title>
   <link rel="stylesheet" href="contact.css" />
-  <script src="contact.js" defer></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚖️</text></svg>">
+  <script src="contact.js" defer></script>
 </head>
 <body>
-  <div class="bg-overlay"></div>
-
-  <!-- Header -->
   <header class="site-header">
-    <div class="container">
-      <div class="logo">
-        <i class="fas fa-balance-scale"></i>
-        <span>LawLink</span>
-      </div>
-      <nav class="navigation">
-        <ul>
-          <li><a href="/" class="active">Home</a></li>
-          <li><a href="/sections/daily rights/daily-rights.html">Daily Rights</a></li>
-          <li><a href="/sections/real time justice/real-time-justice.html">Real Time Justice</a></li>
-          <li><a href="/sections/legal action generator lead/legal-action-generator.html">Legal Action Generator</a></li>
-          <li><a href="/sections/family and marital rights/family-marital-rights.html">Family & Marital</a></li>
-          <li><a href="/sections/womens safety rights/womens-safety-rights.html">Women's Rights</a></li>
-          <li><a href="/sections/about/about.html">About</a></li>
-          <li><a href="/sections/contact/contact.html">Contact</a></li>
-        </ul>
+    <div class="nav-wrap">
+      <a class="logo" href="/" aria-label="LawLink home"><span class="logo-mark"><i class="fa-solid fa-scale-balanced"></i></span><span>LawLink</span></a>
+      <nav class="navigation" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/sections/daily%20rights/daily-rights.html">Daily Rights</a>
+        <a href="/sections/real%20time%20justice/real-time-justice.html">Real-Time Justice</a>
+        <a href="/sections/legal%20action%20generator%20lead/legal-action-generator.html">Legal Tools</a>
+        <a href="/sections/family%20and%20marital%20rights/family-marital-rights.html">Family &amp; Marital</a>
+        <a href="/sections/womens%20safety%20rights/womens-safety-rights.html">Women’s Rights</a>
+        <a href="/sections/about/about.html">About</a>
+        <a href="/sections/contact/contact.html" class="active" aria-current="page">Contact</a>
       </nav>
     </div>
   </header>
 
-  <main class="contact-section">
-    <div class="contact-wrapper">
-      <div class="contact-info-panel">
-        <h2>Let’s Connect</h2>
-        <p>We're here to help you with legal rights and justice tools. Drop us a message!</p>
-        <img src="istockphoto-184986128-612x612.jpg" alt="Contact Visual" class="contact-image" />
-        <div class="highlight-card">
-          <h3>24x7 Support</h3>
-          <p>Our AI assistant and legal team are always listening.</p>
+  <main class="contact-main">
+    <section class="contact-intro">
+      <div class="eyebrow"><span></span> CONTACT LAWLINK</div>
+      <h1>We’d like to<br><em>hear from you.</em></h1>
+      <p class="intro-copy">Have a question about the project, found something that needs attention, or want to share an idea? Send a note to the LawLink team.</p>
+
+      <a class="email-card" href="mailto:lawlinkproj@gmail.com">
+        <span class="email-icon"><i class="fa-regular fa-envelope"></i></span>
+        <span class="email-copy"><small>EMAIL US DIRECTLY</small><strong>lawlinkproj@gmail.com</strong></span>
+        <i class="fa-solid fa-arrow-up-right-from-square email-arrow"></i>
+      </a>
+
+      <div class="contact-note"><i class="fa-solid fa-circle-info"></i><span>This contact form opens a message in your email app. Review it and send it from there.</span></div>
+      <a class="back-link" href="/"><i class="fa-solid fa-arrow-left"></i> Back to LawLink</a>
+    </section>
+
+    <section class="form-card" aria-labelledby="formTitle">
+      <div class="form-heading"><span class="form-icon"><i class="fa-regular fa-paper-plane"></i></span><div><h2 id="formTitle">Send us a message</h2><p>Fields marked with * are required.</p></div></div>
+      <form id="contactForm">
+        <div class="field-row">
+          <div class="field"><label for="name">Your name <span>*</span></label><input type="text" id="name" name="name" autocomplete="name" placeholder="e.g. Aditi Sharma" required maxlength="100" /></div>
+          <div class="field"><label for="email">Email address <span>*</span></label><input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com" required maxlength="160" /></div>
         </div>
-      </div>
-
-      <form class="contact-form" id="contactForm">
-        <h2>Contact Us</h2>
-
-        <div class="input-group">
-          <input type="text" id="name" required />
-          <label for="name">Your Name</label>
-        </div>
-
-        <div class="input-group">
-          <input type="email" id="email" required />
-          <label for="email">Your Email</label>
-        </div>
-
-        <div class="input-group">
-          <textarea id="message" rows="5" required></textarea>
-          <label for="message">Your Message</label>
-        </div>
-
-        <button type="submit" class="submit-btn">🚀 Send Message</button>
-        <p class="form-feedback" id="formFeedback"></p>
+        <div class="field"><label for="subject">What is this about?</label><select id="subject" name="subject"><option>General question</option><option>Website feedback</option><option>Report a technical issue</option><option>Partnership or collaboration</option><option>Other</option></select></div>
+        <div class="field"><label for="message">Your message <span>*</span></label><textarea id="message" name="message" rows="6" placeholder="Write a few details so we understand how to help…" required maxlength="3000"></textarea><div class="message-meta"><span>Keep personal or confidential legal details out of this message.</span><span><b id="charCount">0</b>/3000</span></div></div>
+        <button type="submit" class="submit-btn"><span>Continue to email</span><i class="fa-solid fa-arrow-right"></i></button>
+        <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
       </form>
-    </div>
+    </section>
   </main>
 
-  <footer class="site-footer">
-    <p>&copy; 2025 LawLink. Justice Empowered.</p>
-  </footer>
+  <footer class="site-footer"><a class="footer-brand" href="/">⚖ LawLink</a><span>Legal information and self-help tools · India</span><span>© <span id="year"></span> LawLink</span></footer>
 </body>
 </html>
