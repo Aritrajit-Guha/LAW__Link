@@ -73,7 +73,7 @@ const authLimiter = rateLimit({
 const developmentUsers = [{ username: 'admin', password: '1234', role: 'admin', emergencyContacts: [] }];
 
 app.post("/api/login", authLimiter, async (req, res) => {
-  const username = String(req.body.username || '').trim();
+  const username = String(req.body.username || '').trim().toLowerCase();
   const password = String(req.body.password || '');
   const developmentUser = developmentUsers.find(user => user.username === username && user.password === password);
   if (developmentUser) {
@@ -85,7 +85,10 @@ app.post("/api/login", authLimiter, async (req, res) => {
   try {
     const user = await User.findOne({ username }).lean();
     if (!user || !(await verifyPassword(password, user.passwordHash))) {
-      return res.status(401).json({ success: false, message: 'Invalid credentials' });
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid username or password. If you signed up before persistent accounts were enabled, please create the account again.'
+      });
     }
     res.json({
       success: true,
@@ -101,7 +104,7 @@ app.post("/api/login", authLimiter, async (req, res) => {
 
 app.post("/api/signup", authLimiter, async (req, res) => {
   const { username, password, role, emergencyContacts } = req.body;
-  const cleanUsername = String(username || '').trim();
+  const cleanUsername = String(username || '').trim().toLowerCase();
   const cleanPassword = String(password || '');
   if (!cleanUsername || !cleanPassword) {
     return res.status(400).json({ success: false, message: "All fields required." });
