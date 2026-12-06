@@ -25,15 +25,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function askQuestion() {
         const question = userInput.value.trim();
-        if (!question) return;
+        if (!question || askButton.disabled) return;
 
         addMessage(question, 'user');
         userInput.value = '';
+        askButton.disabled = true;
+        userInput.disabled = true;
         typingIndicator.classList.add('active');
 
         try {
-            await new Promise(resolve => setTimeout(resolve, 500));
-
             const response = await fetch(`${baseURL}/api/ask`, {
                 method: 'POST',
                 headers: {
@@ -42,16 +42,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify({ question })
             });
 
-            if (!response.ok) throw new Error('Network error');
-
             const data = await response.json();
-            await typeResponse(data.answer);
+            if (!response.ok) throw new Error(data.error || 'The assistant could not answer right now.');
+
+            await typeResponse(data.answer || 'I could not create an answer. Please try again.', data.references);
 
         } catch (error) {
-            addMessage("Sorry, I encountered an error processing your request. Please try again later.", 'bot');
+            addMessage(error.message || 'Sorry, I encountered an error processing your request. Please try again later.', 'bot');
             console.error('Error:', error);
         } finally {
             typingIndicator.classList.remove('active');
+            askButton.disabled = false;
+            userInput.disabled = false;
+            userInput.focus();
         }
     }
 
@@ -77,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    async function typeResponse(text) {
+    async function typeResponse(text, references) {
         const messageDiv = document.createElement('div');
         messageDiv.className = 'message bot-message';
 
@@ -102,7 +105,68 @@ document.addEventListener('DOMContentLoaded', () => {
         // preserving the typing indicator during the short response delay.
         await new Promise(resolve => setTimeout(resolve, Math.min(text.length * 4, 900)));
         renderMarkdown(content, text);
+        addKanoonReferences(messageDiv, references);
         chatContainer.scrollTo({ top: chatContainer.scrollHeight, behavior: 'smooth' });
+    }
+
+    function addKanoonReferences(message, references) {
+        if (!references || references.status === 'not_applicable') return;
+
+        const section = document.createElement('section');
+        section.className = 'source-panel';
+        const heading = document.createElement('h3');
+        heading.textContent = 'Indian Kanoon search';
+        section.appendChild(heading);
+
+        if (references.results?.length) {
+            const note = document.createElement('p');
+            note.className = 'source-note';
+            note.textContent = 'Search results are provided as reading leads. Open the source to review the full text.';
+            section.appendChild(note);
+
+            const list = document.createElement('div');
+            list.className = 'source-list';
+            references.results.slice(0, 4).forEach(result => {
+                const card = document.createElement('article');
+                card.className = 'source-card';
+                const link = document.createElement('a');
+                link.href = result.url;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = result.title || 'Open Indian Kanoon document';
+                card.appendChild(link);
+                if (result.snippet) {
+                    const snippet = document.createElement('p');
+                    snippet.textContent = result.snippet;
+                    card.appendChild(snippet);
+                }
+                list.appendChild(card);
+            });
+            section.appendChild(list);
+        } else {
+            const messageByStatus = {
+                timeout: 'Indian Kanoon took too long to respond.',
+                rate_limited: 'Indian Kanoon is limiting automated searches right now.',
+                unavailable: 'Indian Kanoon could not be reached right now.',
+                no_results: 'No matching documents were returned.'
+            };
+            const messageText = document.createElement('p');
+            messageText.className = 'source-note';
+            messageText.textContent = messageByStatus[references.status] || 'No matching documents were returned.';
+            section.appendChild(messageText);
+        }
+
+        if (references.searchUrl) {
+            const searchLink = document.createElement('a');
+            searchLink.className = 'source-search-link';
+            searchLink.href = references.searchUrl;
+            searchLink.target = '_blank';
+            searchLink.rel = 'noopener noreferrer';
+            searchLink.textContent = 'Open this search on Indian Kanoon ↗';
+            section.appendChild(searchLink);
+        }
+
+        message.appendChild(section);
     }
 
     function renderMarkdown(container, markdown) {

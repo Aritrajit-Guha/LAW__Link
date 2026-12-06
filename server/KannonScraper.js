@@ -1,84 +1,77 @@
- const axios = require("axios");
- const cheerio = require("cheerio");
+const axios = require('axios');
+const cheerio = require('cheerio');
 
-const KANOON_ORIGIN = "https://indiankanoon.org";
-const REQUEST_TIMEOUT_MS = 12000;
+const KANOON_ORIGIN = 'https://indiankanoon.org';
+const REQUEST_TIMEOUT_MS = 10000;
 const REQUEST_HEADERS = {
-  // Kanoon may reject requests with Axios' default user agent.
-  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
-  Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36',
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
 };
 
-// Simple extraction using regex (IPC, CrPC, Article, etc.)
-function extractLawKeywords(text) {
-  const matches = [];
+function makeSearchUrl(query) {
+  return `${KANOON_ORIGIN}/search/?formInput=${encodeURIComponent(query)}`;
+}
 
-  const ipcMatches = text.match(/(?:section|sec\.?)\s*(\d+)\s*(?:of\s+IPC|IPC)?/gi);
-  if (ipcMatches) matches.push(...ipcMatches.map(m => m.trim()));
+function extractSearchResults(html) {
+  const $ = cheerio.load(html);
+  const seen = new Set();
+  const results = [];
 
-  const crpcMatches = text.match(/(?:section|sec\.?)\s*(\d+)\s*(?:of\s+CrPC|CrPC)/gi);
-  if (crpcMatches) matches.push(...crpcMatches.map(m => m.trim()));
+  // Indian Kanoon has used more than one result wrapper; include likely
+  // containers but retain a document-link fallback for markup changes.
+  $('a[href^="/doc/"]').each((_, element) => {
+    const anchor = $(element);
+    const href = anchor.attr('href');
+    const title = anchor.text().replace(/\s+/g, ' ').trim();
+    if (!href || !title || title.length < 5) return;
 
-  const articleMatches = text.match(/article\s*(\d+)/gi);
-  if (articleMatches) matches.push(...articleMatches.map(m => m.trim()));
+    const url = new URL(href, KANOON_ORIGIN).toString();
+    if (seen.has(url)) return;
+    seen.add(url);
 
-  return matches.length > 0 ? matches : [text]; // Always return array
+    const resultBlock = anchor.closest('.result, .docfragment, .searchresult, .result_title');
+    const context = (resultBlock.length ? resultBlock : anchor.parent().parent())
+      .text().replace(/\s+/g, ' ').trim();
+    const snippet = context.startsWith(title) ? context.slice(title.length).trim() : context;
+    results.push({
+      title: title.slice(0, 240),
+      url,
+      snippet: snippet.slice(0, 600)
+    });
+  });
+  return results.slice(0, 5);
 }
 
 async function scrapeKanoon(query) {
+  const searchTerm = String(query || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  const searchUrl = makeSearchUrl(searchTerm);
+  if (!searchTerm) {
+    return { status: 'empty_query', searchUrl, results: [] };
+  }
+
   try {
-    const lawKeywords = extractLawKeywords(query); // always an array
-    const searchTerm = lawKeywords.join(" ");
-
-    const kanoonSearchURL = `${KANOON_ORIGIN}/search/?formInput=${encodeURIComponent(searchTerm)}`;
-
-    const { data } = await axios.get(kanoonSearchURL, {
+    const { data } = await axios.get(searchUrl, {
       headers: REQUEST_HEADERS,
       timeout: REQUEST_TIMEOUT_MS,
       maxRedirects: 5,
+      responseType: 'text'
     });
-
-    const $ = cheerio.load(data);
-    // Search results are under #search results; scanning every page link can
-    // accidentally select a navigation or footer link instead of a judgment.
-    const firstLink = $("#searchresults a[href^='/doc/'], .result a[href^='/doc/'], a[href^='/doc/']")
-      .filter((i, el) => $(el).text().trim().length > 0)
-      .first();
-
-    if (!firstLink.length) return "No matching Indian Kanoon result was found.";
-
-    const docLink = new URL(firstLink.attr("href"), KANOON_ORIGIN).toString();
-
-    const { data: docData } = await axios.get(docLink, {
-      headers: REQUEST_HEADERS,
-      timeout: REQUEST_TIMEOUT_MS,
-      maxRedirects: 5,
-    });
-
-    const $$ = cheerio.load(docData);
-    const content = $$("#docContent").text().replace(/\s+/g, " ").trim();
-    if (!content) return `A matching Indian Kanoon document was found, but its text could not be read.\n\nSource: ${docLink}`;
-
-    const snippet = content.length > 1500 ? content.slice(0, 1500) + "..." : content;
-
-    return `📚 Here's something from Kanoon.org related to your query:\n\n${snippet}\n\n🔗 Source: ${docLink}`;
-  } catch (err) {
-    console.error("Kanoon scrape error:", err.code || err.response?.status || err.message);
-    if (err.code === "ECONNABORTED" || err.code === "ETIMEDOUT") {
-      return "Indian Kanoon took too long to respond. Please try again shortly.";
-    }
-    if (err.response?.status === 403 || err.response?.status === 429) {
-      return "Indian Kanoon is temporarily limiting automated requests. Please open the search directly: " +
-        `https://indiankanoon.org/search/?formInput=${encodeURIComponent("" + query)}`;
-    }
-    return "Indian Kanoon could not be reached right now. Please try again shortly.";
+    const results = extractSearchResults(data);
+    return {
+      status: results.length ? 'ok' : 'no_results',
+      searchUrl,
+      results
+    };
+  } catch (error) {
+    const code = error.code || error.response?.status || error.message;
+    console.error('Indian Kanoon search failed:', code);
+    const status = error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT'
+      ? 'timeout'
+      : [403, 429].includes(error.response?.status)
+        ? 'rate_limited'
+        : 'unavailable';
+    return { status, searchUrl, results: [] };
   }
 }
 
 module.exports = scrapeKanoon;
-
-
-
-
-
-

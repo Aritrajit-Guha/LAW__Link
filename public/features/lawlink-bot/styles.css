@@ -141,6 +141,22 @@ header {
 .message-content a { color: #164da5; text-decoration: underline; text-underline-offset: 2px; }
 .message-content strong { color: #122b53; }
 
+.source-panel {
+    margin-top: 16px;
+    padding: 14px 15px;
+    border: 1px solid rgba(10, 31, 61, 0.1);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.72);
+}
+.source-panel h3 { margin: 0 0 6px; color: var(--navy); font-size: .92rem; }
+.source-note { margin: 0 0 10px; color: #61728a; font-size: .78rem; }
+.source-list { display: grid; gap: 8px; }
+.source-card { padding: 10px 11px; border-radius: 9px; background: #f5f8fb; }
+.source-card a { color: #174a83; font-size: .84rem; font-weight: 700; text-decoration: none; }
+.source-card a:hover { text-decoration: underline; }
+.source-card p { margin: 5px 0 0; color: #627188; font-size: .76rem; line-height: 1.45; }
+.source-search-link { display: inline-block; margin-top: 11px; color: #164da5; font-size: .8rem; font-weight: 700; }
+
 .bot-message .message-header::before {
     content: "";
     display: inline-block;
@@ -202,6 +218,8 @@ button {
     align-items: center;
     gap: 8px;
 }
+
+button:disabled { opacity: .65; cursor: wait; }
 
 button:hover {
     background: linear-gradient(135deg, var(--navy) 0%, #001a4d 100%);
