@@ -6,7 +6,7 @@ LawLink is an AI-powered legal tech platform built to empower individuals with t
 It offers AI-generated complaint letters, smart reporting features, and emergency legal aid — all under one futuristic interface designed with empathy and impact. 🌐✨
 
 
-## 🔥 Key Highlights  
+## Key Highlights  
 ✔️ Unified Login + Signup 🧑‍💻  
 ✔️ AI-powered legal complaint builder 🤖  
 ✔️ Silent voice and video logging for evidence 🧾🎤📹  
@@ -14,7 +14,7 @@ It offers AI-generated complaint letters, smart reporting features, and emergenc
 ✔️ Gemini-powered legal chatbot 💬
 ✔️ Works seamlessly on both localhost & Vercel 🚀  
 
-## 🎯 Innovation & Impact  
+##  Innovation & Impact  
 
 ### 🌍 What Makes LawLink Special?  
  🔹 Built for real-time justice with instant evidence capture and reporting  
@@ -29,7 +29,7 @@ It offers AI-generated complaint letters, smart reporting features, and emergenc
 🚔 First Responders – Gather instant reports via the real-time modules  
 🏢 NGOs/Legal Startups – Integrate features into campaigns for justice awareness  
 
-## 🚀 Modules & Features  
+##  Modules & Features  
 
 ### 🧠 LAWgic Bot – AI Legal Assistant  
 ‣ Trained on IPC, CrPC, and Indian Evidence Act  
