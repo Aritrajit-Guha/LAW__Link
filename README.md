@@ -67,12 +67,12 @@ It offers AI-generated complaint letters, smart reporting features, and emergenc
 
 ## 🛠️ Tech Stack  
 
-### 🎨 Frontend  
+###  Frontend  
 ‣ HTML, CSS, JavaScript  
 ‣ Tailored animations & futuristic UI  
 ‣ Runs in public/index.html served by Express  
 
-### 🧠 Backend & AI  
+###  Backend & AI  
 ‣ Node.js + Express server  
 ‣ AI via Google Gemini
 ‣ In-memory auth system (login/signup)  
@@ -190,8 +190,8 @@ Frontend is served from `public/`, no build tools needed.
 ```
 
 ## 🔐 Login Credentials (Demo)  
-👤 Username: `admin`  
-🔑 Password: `1234`  
+👤 Username:   
+🔑 Password:   
 
 ## 🔐 Security Note  
 Currently using in-memory auth – no persistent DB yet.  
