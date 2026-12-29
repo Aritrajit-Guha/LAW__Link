@@ -187,11 +187,7 @@ Frontend is served from `public/`, no build tools needed.
 ├── .env  
 ├── package.json  
 └── package-lock.json  
-```
-
-## 🔐 Login Credentials (Demo)  
-👤 Username:   
-🔑 Password:   
+```  
 
 ## 🔐 Security Note  
 Currently using in-memory auth – no persistent DB yet.  
